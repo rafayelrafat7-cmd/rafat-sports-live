@@ -88,31 +88,24 @@ document.querySelectorAll('[data-sport]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{selectedDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));render()}));
 render();
 </script>
-</body>
-  <div id="live-scores">লোড হচ্ছে...</div>
-
+  <div id="live-scores" style="padding:12px;">লাইভ স্কোর লোড হচ্ছে...</div>
 <script>
-const API_KEY = "e975ad99-9a71-4347-b804-058035049c9f";
-
-async function loadScores() {
-  try {
-    const res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${API_KEY}&offset=0`);
-    const data = await res.json();
-    let html = "";
-    data.data.slice(0, 6).forEach(m => {
-      html += `
-        <div style="background:#111; color:white; padding:12px; margin:10px 0; border-radius:10px; border-left:4px solid #00ff88;">
-          <b>${m.name}</b><br>
-          <span>${m.status}</span><br>
-          ${m.score ? m.score.map(s => `<div>${s.inning} : ${s.r}/${s.w} (${s.o} ov)</div>`).join('') : '<div>স্কোর আসছে...</div>'}
-        </div>`;
-    });
-    document.getElementById('live-scores').innerHTML = html || "আজ কোনো লাইভ ম্যাচ নেই";
-  } catch(e) {
-    document.getElementById('live-scores').innerHTML = "স্কোর লোড হচ্ছে না, আবার চেষ্টা করো";
-  }
+const API_KEY="e975ad99-9a71-4347-b804-058035049c9f";
+async function loadScores(){
+ try{
+  const r=await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${API_KEY}&offset=0`);
+  const d=await r.json();
+  let h="";
+  d.data.slice(0,6).forEach(m=>{
+   h+=`<div style="background:#10223a;color:white;padding:12px;margin:10px 0;border-radius:10px;border-left:4px solid #00ff88;"><b>${m.name}</b><br>${m.status}<br>${m.score?m.score.map(s=>`${s.inning} : ${s.r}/${s.w} (${s.o} ov)`).join('<br>'):'স্কোর আসছে...'}</div>`;
+  });
+  document.getElementById('live-scores').innerHTML=h||"আজ কোনো লাইভ ম্যাচ নেই";
+ }catch(e){ document.getElementById('live-scores').innerHTML="স্কোর লোড হচ্ছে না"; }
 }
 loadScores();
-setInterval(loadScores, 60000);
+setInterval(loadScores,60000);
 </script>
+</body>
+  <script>
+</ript>
 </html>
