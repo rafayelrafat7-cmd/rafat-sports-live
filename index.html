@@ -89,4 +89,30 @@ document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()
 render();
 </script>
 </body>
+  <div id="live-scores">লোড হচ্ছে...</div>
+
+<script>
+const API_KEY = "e975ad99-9a71-4347-b804-058035049c9f";
+
+async function loadScores() {
+  try {
+    const res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${API_KEY}&offset=0`);
+    const data = await res.json();
+    let html = "";
+    data.data.slice(0, 6).forEach(m => {
+      html += `
+        <div style="background:#111; color:white; padding:12px; margin:10px 0; border-radius:10px; border-left:4px solid #00ff88;">
+          <b>${m.name}</b><br>
+          <span>${m.status}</span><br>
+          ${m.score ? m.score.map(s => `<div>${s.inning} : ${s.r}/${s.w} (${s.o} ov)</div>`).join('') : '<div>স্কোর আসছে...</div>'}
+        </div>`;
+    });
+    document.getElementById('live-scores').innerHTML = html || "আজ কোনো লাইভ ম্যাচ নেই";
+  } catch(e) {
+    document.getElementById('live-scores').innerHTML = "স্কোর লোড হচ্ছে না, আবার চেষ্টা করো";
+  }
+}
+loadScores();
+setInterval(loadScores, 60000);
+</script>
 </html>
