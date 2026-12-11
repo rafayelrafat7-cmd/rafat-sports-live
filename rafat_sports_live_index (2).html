@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>Rafat Sports Live</title>
+<style>
+:root{--bg:#071426;--panel:#10223a;--panel2:#142b47;--text:#f4f7fb;--muted:#a8b7ca;--green:#20d28b;--red:#ff5b68;--blue:#5ba8ff;--line:#263c56}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#08172b,#06101e);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 20px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#20d28b,#1687e8);display:grid;place-items:center;font-size:24px}
+h1{font-size:20px;margin:0;letter-spacing:.3px}.tag{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.livepill{border:1px solid #276b58;color:#73efbd;border-radius:99px;padding:7px 10px;font-size:11px;font-weight:bold}
+.hero{padding:22px 18px;border:1px solid #1c3b5b;border-radius:20px;background:radial-gradient(circle at 90% 10%,#174c66 0,transparent 38%),linear-gradient(120deg,#102d48,#0c1c32);margin-bottom:18px}
+.hero small{color:#75e8bb;letter-spacing:1.5px;font-weight:bold}.hero h2{font-size:26px;line-height:1.15;margin:9px 0}.hero p{color:var(--muted);margin:0;font-size:13px;line-height:1.5}
+.sports,.days{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
+button{font:inherit;cursor:pointer}.pill{border:1px solid var(--line);background:#0e2036;color:var(--muted);padding:10px 15px;border-radius:12px;white-space:nowrap;font-weight:bold}
+.pill.active{background:#1b805e;border-color:#1b805e;color:white}.day.active{background:#1d6ec0;border-color:#1d6ec0}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:12px 2px}
+.sectionhead h3{font-size:16px;margin:0}.date{font-size:12px;color:var(--muted)}
+.notice{background:#332b16;border:1px solid #665326;color:#f5d98a;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.45;margin:8px 0 14px}
+.match{background:linear-gradient(135deg,var(--panel),#0d1d31);border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}
+.matchtop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.status{font-weight:bold;color:var(--green)}.status.finished{color:var(--blue)}.status.upcoming{color:#f5c96a}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:18px 0 12px}
+.team{text-align:center;font-weight:bold;font-size:14px}.score{display:block;font-size:20px;margin-top:5px}.vs{color:var(--muted);font-size:11px}
+.meta{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:12px}
+.empty{padding:28px 16px;text-align:center;border:1px dashed #35506d;border-radius:16px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#7890aa;font-size:11px;margin-top:26px;line-height:1.6}
+@media(min-width:650px){h1{font-size:24px}.hero h2{font-size:34px}.match{padding:18px}.team{font-size:16px}.score{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">🏆</div><div><h1>RAFAT SPORTS LIVE</h1><div class="tag">CRICKET • FOOTBALL</div></div></div>
+  <div class="livepill">● SPORTS HUB</div>
+</header>
+<section class="hero">
+  <small>YOUR DAILY SPORTS CENTER</small>
+  <h2>Every match.<br>Every moment.</h2>
+  <p>Follow yesterday’s results, today’s live action and tomorrow’s fixtures in one place.</p>
+</section>
+<div class="sports" aria-label="Choose sport">
+  <button class="pill active" data-sport="All">All Sports</button>
+  <button class="pill" data-sport="Cricket">🏏 Cricket</button>
+  <button class="pill" data-sport="Football">⚽ Football</button>
+</div>
+<div class="days" aria-label="Choose match day">
+  <button class="pill day" data-day="yesterday">Yesterday</button>
+  <button class="pill day active" data-day="today">Today · Live</button>
+  <button class="pill day" data-day="tomorrow">Tomorrow</button>
+</div>
+<div class="sectionhead"><h3 id="listTitle">Today’s Matches</h3><span class="date" id="dateLabel"></span></div>
+<div class="notice">Preview version: the match cards below are examples only, not real scores. Live match data will appear after a sports data API is connected.</div>
+<div id="matches"></div>
+<footer>Rafat Sports Live · English Edition<br>Scores and fixtures will be supplied by a licensed/authorized sports data provider.</footer>
+</div>
+<script>
+const today=new Date();
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const add=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x};
+let selectedSport='All',selectedDay='today';
+const examples={
+ yesterday:[
+  {sport:'Cricket',league:'International Cricket · Example',a:'Team A',b:'Team B',sa:'158/7',sb:'160/5',status:'FINISHED',kind:'finished',meta:'Example result · Replace with verified match data'},
+  {sport:'Football',league:'Football League · Example',a:'Club A',b:'Club B',sa:'2',sb:'1',status:'FINISHED',kind:'finished',meta:'Example result · Replace with verified match data'}],
+ today:[
+  {sport:'Cricket',league:'Cricket Match · Example',a:'Team A',b:'Team B',sa:'85/2',sb:'—',status:'LIVE',kind:'live',meta:'Example score · Not a live feed'},
+  {sport:'Football',league:'Football Match · Example',a:'Club A',b:'Club B',sa:'1',sb:'0',status:'LIVE',kind:'live',meta:'Example score · Not a live feed'}],
+ tomorrow:[
+  {sport:'Cricket',league:'Upcoming Cricket · Example',a:'Team A',b:'Team B',sa:'—',sb:'—',status:'UPCOMING',kind:'upcoming',meta:'Time to be supplied by match schedule'},
+  {sport:'Football',league:'Upcoming Football · Example',a:'Club A',b:'Club B',sa:'—',sb:'—',status:'UPCOMING',kind:'upcoming',meta:'Time to be supplied by match schedule'}]
+};
+function render(){
+ const offset=selectedDay==='yesterday'?-1:selectedDay==='tomorrow'?1:0;
+ const date=add(today,offset);
+ document.getElementById('dateLabel').textContent=fmt(date);
+ document.getElementById('listTitle').textContent=selectedDay==='yesterday'?'Yesterday’s Results':selectedDay==='tomorrow'?'Tomorrow’s Fixtures':'Today’s Matches';
+ const items=examples[selectedDay].filter(x=>selectedSport==='All'||x.sport===selectedSport);
+ const root=document.getElementById('matches');
+ if(!items.length){root.innerHTML='<div class="empty">No example matches in this category.</div>';return}
+ root.innerHTML=items.map(x=>`<article class="match"><div class="matchtop"><span>${x.sport} · ${x.league}</span><span class="status ${x.kind}">${x.status}</span></div><div class="teams"><div class="team">${x.a}<span class="score">${x.sa}</span></div><div class="vs">VS</div><div class="team">${x.b}<span class="score">${x.sb}</span></div></div><div class="meta">${x.meta}</div></article>`).join('');
+}
+document.querySelectorAll('[data-sport]').forEach(b=>b.addEventListener('click',()=>{selectedSport=b.dataset.sport;document.querySelectorAll('[data-sport]').forEach(x=>x.classList.toggle('active',x===b));render()}));
+document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{selectedDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.classList.toggle('active',x===b));render()}));
+render();
+</script>
+</body>
+</html>
